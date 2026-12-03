@@ -82,6 +82,15 @@ const player = {
 };
 
 let swings = [];
+let coins = [];
+
+function setupCoins() {
+    coins = [
+        { x: 350, y: 220, collected: false },
+        { x: 520, y: 200, collected: false },
+        { x: 690, y: 220, collected: false }
+    ];
+}
 
 function setupLevel() {
     player.x = 100;
@@ -142,6 +151,7 @@ function loadLevel() {
     } else if (level === 3) {
         setupLevel3();
     }
+    setupCoins();
 }
 function drawWorld() {
     ctx.fillStyle = "#7dd3fc";
@@ -196,6 +206,19 @@ function drawWorld() {
     ctx.font = "bold 16px Arial";
     ctx.fillText("START", 70, 385);
     ctx.fillText("FINISH", 795, 385);
+    // Draw Coins
+coins.forEach(coin => {
+    if (!coin.collected) {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+});
 }
 
 function drawPlayer() {
@@ -389,6 +412,19 @@ function updatePlayer(dt) {
             player.vy = 0;
             winLevel();
         }
+        // Draw Coins
+coins.forEach(coin => {
+    if (!coin.collected) {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+});
     }
 
     // Falling into gap
