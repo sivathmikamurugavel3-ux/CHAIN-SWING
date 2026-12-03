@@ -2,6 +2,25 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let musicInterval = null;
+let musicNote = 0;
+
+const musicNotes = [262, 330, 392, 330, 294, 349, 440, 349];
+
+function startMusic() {
+    if (musicInterval) return;
+
+    musicInterval = setInterval(() => {
+        playSound(musicNotes[musicNote], 0.3);
+
+        musicNote = (musicNote + 1) % musicNotes.length;
+    }, 350);
+}
+
+function stopMusic() {
+    clearInterval(musicInterval);
+    musicInterval = null;
+}
 
 function playSound(frequency, duration = 0.15) {
     if (audioCtx.state === "suspended") {
@@ -376,6 +395,7 @@ function updatePlayer(dt) {
 }
 
 function winLevel() {
+    stopMusic();
     playSound(900,0.4);
     if (gameOver) return;
 
@@ -387,6 +407,7 @@ function winLevel() {
 }
 
 function loseLevel() {
+    stopMusic();
     playSound(180, 0.5);
     if (gameOver) return;
 
@@ -477,6 +498,7 @@ pauseBtn.onclick = () => {
     paused = !paused;
 
     if (paused) {
+        stopMusic();
         pauseBtn.textContent = "RESUME";
         message.textContent = "Game Paused!";
 
@@ -486,6 +508,7 @@ pauseBtn.onclick = () => {
 
     } else {
         pauseBtn.textContent = "PAUSE";
+        startMusic();
         message.textContent = "Game Resumed!";
 
         lastTime = 0;
@@ -517,6 +540,7 @@ countdownTimer = setInterval(() => {
         message.textContent = "Starting in " + count + "...";
     } else {
         clearInterval(countdownTimer);
+        startMusic();
         running = true;
         message.textContent = "GO! Use D to move and SPACE to jump!";
         requestAnimationFrame(gameLoop);
@@ -529,6 +553,7 @@ countdownTimer = setInterval(() => {
 
 // Restart
 document.getElementById("restartBtn").onclick = () => {
+    stopMusic();
     running = false;
     gameOver = false;
     paused = false;
