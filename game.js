@@ -570,6 +570,7 @@ document.addEventListener("keyup", (e) => {
 
 // Pause and Resume
 pauseBtn.onclick = () => {
+    playSound(500,0.1);
     if (!running || gameOver) return;
 
     paused = !paused;
@@ -595,6 +596,7 @@ pauseBtn.onclick = () => {
 
 // Start game
 document.getElementById("startBtn").onclick = () => {
+    playSound(700,0.1);
     if (running) return;
 
     loadLevel();
@@ -630,6 +632,7 @@ countdownTimer = setInterval(() => {
 
 // Restart
 document.getElementById("restartBtn").onclick = () => {
+    playSound(600,0.1);
     stopMusic();
     running = false;
     gameOver = false;
