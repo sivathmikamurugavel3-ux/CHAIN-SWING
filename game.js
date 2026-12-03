@@ -483,16 +483,23 @@ document.getElementById("startBtn").onclick = () => {
 document.getElementById("restartBtn").onclick = () => {
     running = false;
     gameOver = false;
+    paused = false;
+
+    level = 1;
     score = 0;
     time = 0;
+
     lastTime = 0;
     timerAccumulator = 0;
 
-    setupLevel();
+    pauseBtn.textContent = "PAUSE";
+
+    loadLevel();
+
     updateHUD();
     draw();
 
-    message.textContent = "Game restarted!";
+    message.textContent = "Game restarted! Ready for a new challenge?";
 };
 
 setupLevel();
