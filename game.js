@@ -1,6 +1,29 @@
  
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(frequency, duration = 0.15) {
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+
+    const oscillator = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + duration
+    );
+
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + duration);
+}
 
 const levelText = document.getElementById("level");
 const scoreText = document.getElementById("score");
@@ -202,6 +225,7 @@ function findNearestSwing() {
 }
 
 function attachSwing(index) {
+    playSound(750,0.18);
     const anchor = swings[index];
 
     const px = player.x + player.width / 2;
@@ -239,6 +263,7 @@ function attachSwing(index) {
 }
 
 function releaseSwing() {
+    playSound(350, 0.2);
     if (!player.swinging) return;
 
     const L = player.ropeLength;
@@ -259,6 +284,7 @@ function releaseSwing() {
 }
 
 function jump() {
+    playSound(500,0.12);
     player.vy = -11;
     player.vx = 3;
     player.jumping = true;
@@ -350,6 +376,7 @@ function updatePlayer(dt) {
 }
 
 function winLevel() {
+    playSound(900,0.4);
     if (gameOver) return;
 
     gameOver = true;
@@ -360,6 +387,7 @@ function winLevel() {
 }
 
 function loseLevel() {
+    playSound(180, 0.5);
     if (gameOver) return;
 
     gameOver = true;
@@ -420,6 +448,7 @@ document.addEventListener("keydown", (e) => {
         if (e.repeat || !running) return;
 
         if (player.swinging) {
+            playSound(500, 0.12);
             releaseSwing();
         } else if (player.jumping) {
             const nearest = findNearestSwing();
