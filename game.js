@@ -414,3 +414,30 @@ document.getElementById("restartBtn").onclick = () => {
 setupLevel();
 updateHUD();
 draw();
+
+const level2Design = {
+    name: "Level 2 - Advanced Swing",
+    platforms: [
+        { x: 0, y: 350, width: 180, height: 150 },
+        { x: 800, y: 350, width: 100, height: 150 }
+    ],
+    swings: [
+        { x: 260, y: 100 },
+        { x: 430, y: 80 },
+        { x: 600, y: 100 },
+        { x: 770, y: 80 }
+    ]
+
+const level3Design = {
+    name: "Level 3 - Final Challenge",
+    platforms: [
+        { x: 0, y: 350, width: 140, height: 150 },
+        { x: 840, y: 350, width: 60, height: 150 }
+    ],
+    swings: [
+        { x: 220, y: 90 },
+        { x: 390, y: 130 },
+        { x: 560, y: 80 },
+        { x: 730, y: 120 }
+    ]
+};
