@@ -488,6 +488,13 @@ function loseLevel() {
 
 function updateHUD() {
     levelText.textContent = "Level: " + level;
+    const levelNames = {
+    1: "Sky Adventure",
+    2: "Desert Escape",
+    3: "Mystic World"
+};
+
+document.getElementById("levelName").textContent = levelNames[level];
     scoreText.textContent = "Score: " + score;
     coinCountText.textContent = "Coins: " + collectedCoins;
     document.getElementById("lives").textContent = "Lives: " + lives;
