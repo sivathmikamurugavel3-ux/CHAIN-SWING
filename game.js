@@ -232,6 +232,8 @@ coins.forEach(coin => {
 }
 
 function drawPlayer() {
+    ctx.shadowColor = "#facc15";
+    ctx.shadowBlur = 18;
     ctx.fillStyle = "#dc2626";
     ctx.fillRect(
         player.x,
@@ -250,6 +252,7 @@ function drawPlayer() {
         Math.PI * 2
     );
     ctx.fill();
+    ctx.shadowBlur = 0;
 }
 
 function draw() {
