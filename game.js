@@ -46,12 +46,15 @@ function playSound(frequency, duration = 0.15) {
 
 const levelText = document.getElementById("level");
 const scoreText = document.getElementById("score");
+const highScoreText = document.getElementById("highScore");
 const timerText = document.getElementById("timer");
 const message = document.getElementById("message");
+let muteBtn = document.getElementById("muteBtn");
 const pauseBtn = document.getElementById("pauseBtn");
 
 let level = 1;
 let score = 0;
+let highScore = localStorage.getItem("chainSwingHighScore") || 0;
 let time = 0;
 let running = false;
 let gameOver = false;
@@ -420,6 +423,11 @@ function loseLevel() {
 function updateHUD() {
     levelText.textContent = "Level: " + level;
     scoreText.textContent = "Score: " + score;
+    highScoreText.textContent = "High Score: " + highScore;
+    if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("chainSwingHighScore", highScore);
+    }
     timerText.textContent = "Time: " + time + "s";
 }
 
@@ -491,6 +499,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keyup", (e) => {
     keys[e.code] = false;
 });
+
 // Pause and Resume
 pauseBtn.onclick = () => {
     if (!running || gameOver) return;
