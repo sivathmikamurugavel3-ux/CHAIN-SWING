@@ -1,4 +1,4 @@
-
+ 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -50,7 +50,51 @@ function setupLevel() {
         { x: 660, y: 120 }
     ];
 }
+function setupLevel2() {
+    player.x = 75;
+    player.y = 310;
+    player.vx = 0;
+    player.vy = 0;
+    player.swinging = false;
+    player.swingIndex = -1;
+    player.jumping = false;
 
+    swings = [
+        { x: 260, y: 100 },
+        { x: 430, y: 80 },
+        { x: 600, y: 100 },
+        { x: 770, y: 80 }
+    ];
+
+    message.textContent = "LEVEL 2 - Keep swinging!";
+}
+function setupLevel3() {
+    player.x = 75;
+    player.y = 310;
+    player.vx = 0;
+    player.vy = 0;
+    player.swinging = false;
+    player.swingIndex = -1;
+    player.jumping = false;
+
+    swings = [
+        { x: 220, y: 90 },
+        { x: 390, y: 130 },
+        { x: 560, y: 80 },
+        { x: 730, y: 120 }
+    ];
+
+    message.textContent = "LEVEL 3 - Final Challenge!";
+}
+function loadLevel() {
+    if (level === 1) {
+        setupLevel();
+    } else if (level === 2) {
+        setupLevel2();
+    } else if (level === 3) {
+        setupLevel3();
+    }
+}
 function drawWorld() {
     ctx.fillStyle = "#7dd3fc";
     ctx.fillRect(0, 0, 900, 500);
@@ -353,6 +397,20 @@ function gameLoop(timestamp) {
 
 // Keyboard controls
 document.addEventListener("keydown", (e) => {
+    if (!running && e.code === "Digit1") {
+        level = 1;
+        message.textContent = "Level 1 selected!";
+    }
+
+    if (!running && e.code === "Digit2") {
+        level = 2;
+        message.textContent = "Level 2 selected!";
+    }
+
+    if (!running && e.code === "Digit3") {
+        level = 3;
+        message.textContent = "Level 3 selected!";
+    }
     if (e.code === "Space") {
         e.preventDefault();
 
@@ -385,7 +443,7 @@ document.addEventListener("keyup", (e) => {
 document.getElementById("startBtn").onclick = () => {
     if (running) return;
 
-    setupLevel();
+    loadLevel();
     gameOver = false;
     running = true;
     lastTime = 0;
@@ -414,6 +472,9 @@ document.getElementById("restartBtn").onclick = () => {
 setupLevel();
 updateHUD();
 draw();
+// =================================
+// LEVEL 2 - DESIGN
+// =================================
 
 const level2Design = {
     name: "Level 2 - Advanced Swing",
@@ -427,6 +488,12 @@ const level2Design = {
         { x: 600, y: 100 },
         { x: 770, y: 80 }
     ]
+};
+
+
+// =================================
+// LEVEL 3 - FINAL CHALLENGE
+// =================================
 
 const level3Design = {
     name: "Level 3 - Final Challenge",
