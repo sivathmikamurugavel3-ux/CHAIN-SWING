@@ -1,0 +1,416 @@
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const levelText = document.getElementById("level");
+const scoreText = document.getElementById("score");
+const timerText = document.getElementById("timer");
+const message = document.getElementById("message");
+
+let level = 1;
+let score = 0;
+let time = 0;
+let running = false;
+let gameOver = false;
+let lastTime = 0;
+let timerAccumulator = 0;
+
+const keys = {};
+
+const player = {
+    x: 100,
+    y: 310,
+    width: 28,
+    height: 40,
+    vx: 0,
+    vy: 0,
+    speed: 4,
+    jumping: false,
+    swinging: false,
+    swingIndex: -1,
+    angle: 0,
+    angularVelocity: 0,
+    ropeLength: 150
+};
+
+let swings = [];
+
+function setupLevel() {
+    player.x = 100;
+    player.y = 310;
+    player.vx = 0;
+    player.vy = 0;
+    player.swinging = false;
+    player.swingIndex = -1;
+    player.jumping = false;
+
+    swings = [
+        { x: 300, y: 120 },
+        { x: 480, y: 120 },
+        { x: 660, y: 120 }
+    ];
+}
+
+function drawWorld() {
+    ctx.fillStyle = "#7dd3fc";
+    ctx.fillRect(0, 0, 900, 500);
+
+    // Clouds
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(150, 65, 25, 0, Math.PI * 2);
+    ctx.arc(180, 65, 30, 0, Math.PI * 2);
+    ctx.arc(210, 65, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Platforms
+    ctx.fillStyle = "#166534";
+    ctx.fillRect(0, 350, 220, 150);
+    ctx.fillRect(760, 350, 140, 150);
+
+    // Swing anchor supports
+    swings.forEach(s => {
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+        ctx.moveTo(s.x, 0);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Draw active rope
+    if (player.swinging) {
+        const anchor = swings[player.swingIndex];
+
+        ctx.strokeStyle = "#713f12";
+        ctx.lineWidth = 5;
+
+        ctx.beginPath();
+        ctx.moveTo(anchor.x, anchor.y);
+        ctx.lineTo(
+            player.x + player.width / 2,
+            player.y + player.height / 2
+        );
+        ctx.stroke();
+    }
+
+    ctx.fillStyle = "#14532d";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("START", 70, 385);
+    ctx.fillText("FINISH", 795, 385);
+}
+
+function drawPlayer() {
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
+
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(
+        player.x + 19,
+        player.y + 10,
+        4,
+        0,
+        Math.PI * 2
+    );
+    ctx.fill();
+}
+
+function draw() {
+    drawWorld();
+    drawPlayer();
+}
+
+function findNearestSwing() {
+    let nearest = -1;
+    let minDistance = 155;
+
+    const px = player.x + player.width / 2;
+    const py = player.y + player.height / 2;
+
+    swings.forEach((s, i) => {
+        const distance = Math.hypot(
+            px - s.x,
+            py - s.y
+        );
+
+        if (distance < minDistance) {
+            minDistance = distance;
+            nearest = i;
+        }
+    });
+
+    return nearest;
+}
+
+function attachSwing(index) {
+    const anchor = swings[index];
+
+    const px = player.x + player.width / 2;
+    const py = player.y + player.height / 2;
+
+    const dx = px - anchor.x;
+    const dy = py - anchor.y;
+
+    const distance = Math.hypot(dx, dy);
+
+    player.swinging = true;
+    player.swingIndex = index;
+    player.ropeLength = 145;
+
+    player.angle = Math.atan2(dx, dy);
+
+    // Preserve some horizontal momentum
+    player.angularVelocity =
+        player.vx * Math.cos(player.angle) / player.ropeLength;
+
+    player.jumping = false;
+    player.vx = 0;
+    player.vy = 0;
+
+    // Place player on the rope
+    player.x =
+        anchor.x + player.ropeLength * Math.sin(player.angle)
+        - player.width / 2;
+
+    player.y =
+        anchor.y + player.ropeLength * Math.cos(player.angle)
+        - player.height / 2;
+
+    message.textContent = "Swing attached! Keep moving!";
+}
+
+function releaseSwing() {
+    if (!player.swinging) return;
+
+    const L = player.ropeLength;
+
+    player.vx =
+        L * player.angularVelocity * Math.cos(player.angle);
+
+    player.vy =
+        -L * player.angularVelocity * Math.sin(player.angle);
+
+    player.swinging = false;
+    player.swingIndex = -1;
+    player.jumping = true;
+
+    score += 10;
+
+    message.textContent = "Released! Catch the next swing!";
+}
+
+function jump() {
+    player.vy = -11;
+    player.vx = 3;
+    player.jumping = true;
+
+    message.textContent = "Jump! Move towards a swing!";
+}
+
+function updatePlayer(dt) {
+    const frame = Math.min(dt / 16.67, 2);
+
+    if (player.swinging) {
+        const anchor = swings[player.swingIndex];
+
+        // Swing physics
+        const gravity = 0.45;
+
+        player.angularVelocity +=
+            -(gravity / player.ropeLength) *
+            Math.sin(player.angle) * frame;
+
+        // Player controls while swinging
+        if (keys["KeyA"]) {
+            player.angularVelocity -= 0.0015 * frame;
+        }
+
+        if (keys["KeyD"]) {
+            player.angularVelocity += 0.0015 * frame;
+        }
+
+        player.angularVelocity *= Math.pow(0.999, frame);
+
+        player.angle += player.angularVelocity * frame;
+
+        player.x =
+            anchor.x +
+            player.ropeLength * Math.sin(player.angle)
+            - player.width / 2;
+
+        player.y =
+            anchor.y +
+            player.ropeLength * Math.cos(player.angle)
+            - player.height / 2;
+
+    } else {
+        // Horizontal movement
+        if (keys["KeyA"]) {
+            player.vx = -player.speed;
+        } else if (keys["KeyD"]) {
+            player.vx = player.speed;
+        } else {
+            player.vx *= Math.pow(0.94, frame);
+        }
+
+        // Gravity
+        player.vy += 0.45 * frame;
+
+        player.x += player.vx * frame;
+        player.y += player.vy * frame;
+
+        // Starting platform
+        if (
+            player.x < 220 &&
+            player.x + player.width > 0 &&
+            player.y + player.height >= 350 &&
+            player.vy >= 0
+        ) {
+            player.y = 350 - player.height;
+            player.vy = 0;
+            player.jumping = false;
+        }
+
+        // Destination platform
+        if (
+            player.x + player.width > 760 &&
+            player.x < 900 &&
+            player.y + player.height >= 350 &&
+            player.vy >= 0
+        ) {
+            player.y = 350 - player.height;
+            player.vy = 0;
+            winLevel();
+        }
+    }
+
+    // Falling into gap
+    if (player.y > 520) {
+        loseLevel();
+    }
+}
+
+function winLevel() {
+    if (gameOver) return;
+
+    gameOver = true;
+    running = false;
+    score += 100;
+
+    message.textContent = "LEVEL COMPLETED!";
+}
+
+function loseLevel() {
+    if (gameOver) return;
+
+    gameOver = true;
+    running = false;
+
+    message.textContent = "YOU FELL! Press RESTART.";
+}
+
+function updateHUD() {
+    levelText.textContent = "Level: " + level;
+    scoreText.textContent = "Score: " + score;
+    timerText.textContent = "Time: " + time + "s";
+}
+
+function gameLoop(timestamp) {
+    if (!running) return;
+
+    if (!lastTime) lastTime = timestamp;
+
+    const dt = Math.min(timestamp - lastTime, 32);
+    lastTime = timestamp;
+
+    timerAccumulator += dt;
+
+    if (timerAccumulator >= 1000) {
+        time++;
+        timerAccumulator -= 1000;
+    }
+
+    updatePlayer(dt);
+    draw();
+    updateHUD();
+
+    if (running) {
+        requestAnimationFrame(gameLoop);
+    }
+}
+
+// Keyboard controls
+document.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+        e.preventDefault();
+
+        if (e.repeat || !running) return;
+
+        if (player.swinging) {
+            releaseSwing();
+        } else if (player.jumping) {
+            const nearest = findNearestSwing();
+
+            if (nearest !== -1) {
+                attachSwing(nearest);
+            } else {
+                message.textContent =
+                    "Move closer to a yellow swing point!";
+            }
+        } else {
+            jump();
+        }
+    }
+
+    keys[e.code] = true;
+});
+
+document.addEventListener("keyup", (e) => {
+    keys[e.code] = false;
+});
+
+// Start game
+document.getElementById("startBtn").onclick = () => {
+    if (running) return;
+
+    setupLevel();
+    gameOver = false;
+    running = true;
+    lastTime = 0;
+    timerAccumulator = 0;
+
+    message.textContent = "Use D to move and SPACE to jump!";
+    requestAnimationFrame(gameLoop);
+};
+
+// Restart
+document.getElementById("restartBtn").onclick = () => {
+    running = false;
+    gameOver = false;
+    score = 0;
+    time = 0;
+    lastTime = 0;
+    timerAccumulator = 0;
+
+    setupLevel();
+    updateHUD();
+    draw();
+
+    message.textContent = "Game restarted!";
+};
+
+setupLevel();
+updateHUD();
+draw();

@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAIN SWING</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>CHAIN SWING</h1>
+
+        <div class="hud">
+            <span id="level">Level: 1</span>
+            <span id="score">Score: 0</span>
+            <span id="timer">Time: 0s</span>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="500"></canvas>
+
+        <div class="controls">
+            <p>A / D : Move | SPACE : Jump / Grab / Release</p>
+            <button id="startBtn">START GAME</button>
+            <button id="restartBtn">RESTART</button>
+        </div>
+
+        <div id="message">Ready for the challenge?</div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
