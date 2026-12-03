@@ -482,7 +482,7 @@ function loseLevel() {
     } else {
         gameOver = true;
         running = false;
-        message.textContent = "GAME OVER! Press RESTART.";
+        message.textContent = "OOPS! You fell! Try again!";
     }
 }
 
