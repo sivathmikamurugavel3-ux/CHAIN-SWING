@@ -629,7 +629,19 @@ document.getElementById("restartBtn").onclick = () => {
 
     message.textContent = "Game restarted! Ready for a new challenge?";
 };
+// Instructions Panel
+const instructionsBtn = document.getElementById("instructionsBtn");
+const instructionsPanel = document.getElementById("instructionsPanel");
 
+instructionsBtn.onclick = () => {
+    if (instructionsPanel.style.display === "none") {
+        instructionsPanel.style.display = "block";
+        instructionsBtn.textContent = "CLOSE INSTRUCTIONS";
+    } else {
+        instructionsPanel.style.display = "none";
+        instructionsBtn.textContent = "HOW TO PLAY";
+    }
+};
 setupLevel();
 updateHUD();
 draw();
