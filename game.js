@@ -440,7 +440,8 @@ function winLevel() {
 
     gameOver = true;
     running = false;
-    score += 100;
+    score += 150;
+    updateHUD();
 
     message.textContent = "LEVEL COMPLETED!";
 }
