@@ -14,6 +14,7 @@ let time = 0;
 let running = false;
 let gameOver = false;
 let paused = false;
+let countdownTimer = null;
 let lastTime = 0;
 let timerAccumulator = 0;
 
@@ -469,11 +470,29 @@ document.getElementById("startBtn").onclick = () => {
 
     loadLevel();
     gameOver = false;
-    running = true;
     paused = false;
     pauseBtn.textContent = "PAUSE";
-    lastTime = 0;
-    timerAccumulator = 0;
+running = false;
+lastTime = 0;
+timerAccumulator = 0;
+
+let count = 3;
+message.textContent = "Starting in " + count + "...";
+
+clearInterval(countdownTimer);
+
+countdownTimer = setInterval(() => {
+    count--;
+
+    if (count > 0) {
+        message.textContent = "Starting in " + count + "...";
+    } else {
+        clearInterval(countdownTimer);
+        running = true;
+        message.textContent = "GO! Use D to move and SPACE to jump!";
+        requestAnimationFrame(gameLoop);
+    }
+}, 1000);
 
     message.textContent = "Use D to move and SPACE to jump!";
     requestAnimationFrame(gameLoop);
@@ -484,6 +503,8 @@ document.getElementById("restartBtn").onclick = () => {
     running = false;
     gameOver = false;
     paused = false;
+    clearInterval(countdownTimer);
+    countdownTimer = null;
 
     level = 1;
     score = 0;
