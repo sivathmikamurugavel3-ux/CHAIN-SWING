@@ -154,8 +154,15 @@ function loadLevel() {
     setupCoins();
 }
 function drawWorld() {
+    if (level === 1) {
     ctx.fillStyle = "#7dd3fc";
-    ctx.fillRect(0, 0, 900, 500);
+} else if (level === 2) {
+    ctx.fillStyle = "#fb923c";
+} else {
+    ctx.fillStyle = "#a78bfa";
+}
+
+ctx.fillRect(0, 0, 900, 500);
 
     // Clouds
     ctx.fillStyle = "white";
