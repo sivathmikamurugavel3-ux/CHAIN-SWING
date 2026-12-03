@@ -46,6 +46,8 @@ function playSound(frequency, duration = 0.15) {
 
 const levelText = document.getElementById("level");
 const scoreText = document.getElementById("score");
+const coinCountText = document.getElementById("coinCount");
+let collectedCoins = 0;
 const highScoreText = document.getElementById("highScore");
 const timerText = document.getElementById("timer");
 const message = document.getElementById("message");
@@ -419,17 +421,21 @@ function updatePlayer(dt) {
             player.vy = 0;
             winLevel();
         }
-        // Draw Coins
+        // Coin Collection
 coins.forEach(coin => {
     if (!coin.collected) {
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(coin.x, coin.y, 12, 0, Math.PI * 2);
-        ctx.fill();
+        const distance = Math.hypot(
+            player.x + player.width / 2 - coin.x,
+            player.y + player.height / 2 - coin.y
+        );
 
-        ctx.strokeStyle = "#92400e";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        if (distance < 25) {
+            coin.collected = true;
+            collectedCoins++;
+            score += 20;
+            message.textContent = "Coin collected! +20 points!";
+            updateHUD();
+        }
     }
 });
     }
@@ -467,6 +473,7 @@ function loseLevel() {
 function updateHUD() {
     levelText.textContent = "Level: " + level;
     scoreText.textContent = "Score: " + score;
+    coinCountText.textContent = "Coins: " + collectedCoins;
     highScoreText.textContent = "High Score: " + highScore;
     if (score > highScore) {
         highScore = score;
