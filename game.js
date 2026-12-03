@@ -460,7 +460,7 @@ function winLevel() {
     score += 150;
     updateHUD();
 
-    message.textContent = "LEVEL COMPLETED!";
+    message.textContent = "AWESOME! LEVEL COMPLETED!";
 }
 
 function loseLevel() {
