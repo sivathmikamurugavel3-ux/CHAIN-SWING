@@ -6,12 +6,14 @@ const levelText = document.getElementById("level");
 const scoreText = document.getElementById("score");
 const timerText = document.getElementById("timer");
 const message = document.getElementById("message");
+const pauseBtn = document.getElementById("pauseBtn");
 
 let level = 1;
 let score = 0;
 let time = 0;
 let running = false;
 let gameOver = false;
+let paused = false;
 let lastTime = 0;
 let timerAccumulator = 0;
 
@@ -178,7 +180,7 @@ function draw() {
 
 function findNearestSwing() {
     let nearest = -1;
-    let minDistance = 155;
+    let minDistance = 190;
 
     const px = player.x + player.width / 2;
     const py = player.y + player.height / 2;
@@ -372,7 +374,7 @@ function updateHUD() {
 }
 
 function gameLoop(timestamp) {
-    if (!running) return;
+    if (!running|| paused) return;
 
     if (!lastTime) lastTime = timestamp;
 
@@ -438,6 +440,28 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("keyup", (e) => {
     keys[e.code] = false;
 });
+// Pause and Resume
+pauseBtn.onclick = () => {
+    if (!running || gameOver) return;
+
+    paused = !paused;
+
+    if (paused) {
+        pauseBtn.textContent = "RESUME";
+        message.textContent = "Game Paused!";
+
+        keys["KeyA"] = false;
+        keys["KeyD"] = false;
+        keys["Space"] = false;
+
+    } else {
+        pauseBtn.textContent = "PAUSE";
+        message.textContent = "Game Resumed!";
+
+        lastTime = 0;
+        requestAnimationFrame(gameLoop);
+    }
+};
 
 // Start game
 document.getElementById("startBtn").onclick = () => {
@@ -446,6 +470,8 @@ document.getElementById("startBtn").onclick = () => {
     loadLevel();
     gameOver = false;
     running = true;
+    paused = false;
+    pauseBtn.textContent = "PAUSE";
     lastTime = 0;
     timerAccumulator = 0;
 
